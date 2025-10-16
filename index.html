@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Impact Hausse E85 - VTC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .result-card.warning {
+            border-top-color: #f5576c;
+        }
+
+        .result-card.success {
+            border-top-color: #4caf50;
+        }
+
+        .result-label {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .result-value.negative {
+            color: #f5576c;
+        }
+
+        .result-value.positive {
+            color: #4caf50;
+        }
+
+        .result-subtitle {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin-top: 20px;
+        }
+
+        .highlight strong {
+            color: #f5576c;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+            margin-top: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 CALCULATEUR IMPACT HAUSSE E85 - VTC 2026</h1>
+            <p>Calculez précisément l'impact de la hausse des taxes sur votre budget carburant</p>
+        </div>
+
+        <div class="content">
+            <!-- SECTION PARAMÈTRES -->
+            <div class="section">
+                <div class="section-title">📊 Vos Paramètres Actuels</div>
+                <div class="grid">
+                    <div class="input-group">
+                        <label>Budget E85 quotidien (€)</label>
+                        <input type="number" id="budgetQuotidien" value="20" min="0" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Jours travaillés par mois</label>
+                        <input type="number" id="joursMois" value="22" min="1" max="31" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Prix actuel E85 (€/litre)</label>
+                        <input type="number" id="prixActuel" value="0.71" min="0" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Hausse prévue (€/litre)</label>
+                        <input type="number" id="hausse" value="0.50" min="0" step="0.01">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION RÉSULTATS ACTUELS -->
+            <div class="section">
+                <div class="section-title">✅ Situation Actuelle (avec E85 à <span id="prixActuelDisplay">0.71</span>€/L)</div>
+                <div class="grid">
+                    <div class="result-card success">
+                        <div class="result-label">Litres par jour</div>
+                        <div class="result-value" id="litresJour">28.17</div>
+                        <div class="result-subtitle">litres</div>
+                    </div>
+                    <div class="result-card success">
+                        <div class="result-label">Budget mensuel</div>
+                        <div class="result-value" id="budgetMensuel">440</div>
+                        <div class="result-subtitle">€/mois</div>
+                    </div>
+                    <div class="result-card success">
+                        <div class="result-label">Budget annuel</div>
+                        <div class="result-value" id="budgetAnnuel">5,200</div>
+                        <div class="result-subtitle">€/an</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION APRÈS HAUSSE -->
+            <div class="section">
+                <div class="section-title">⚠️ Après Hausse (E85 à <span id="prixFuturDisplay">1.21</span>€/L)</div>
+                
+                <h3 style="margin: 20px 0 15px 0; color: #f5576c;">Scénario 1 : Vous gardez le même kilométrage</h3>
+                <div class="grid">
+                    <div class="result-card warning">
+                        <div class="result-label">Nouveau coût quotidien</div>
+                        <div class="result-value negative" id="nouveauCoutJour">34.05</div>
+                        <div class="result-subtitle">€/jour</div>
+                    </div>
+                    <div class="result-card warning">
+                        <div class="result-label">Surcoût mensuel</div>
+                        <div class="result-value negative" id="surcoutMensuel">+308</div>
+                        <div class="result-subtitle">€/mois</div>
+                    </div>
+                    <div class="result-card warning">
+                        <div class="result-label">Surcoût annuel</div>
+                        <div class="result-value negative" id="surcoutAnnuel">+3,640</div>
+                        <div class="result-subtitle">€/an</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 30px 0 15px 0; color: #f5576c;">Scénario 2 : Vous gardez le même budget</h3>
+                <div class="grid">
+                    <div class="result-card warning">
+                        <div class="result-label">Nouveaux litres/jour</div>
+                        <div class="result-value" id="nouveauxLitres">16.53</div>
+                        <div class="result-subtitle">litres</div>
+                    </div>
+                    <div class="result-card warning">
+                        <div class="result-label">Perte de carburant</div>
+                        <div class="result-value negative" id="perteLitres">-11.64</div>
+                        <div class="result-subtitle">litres/jour</div>
+                    </div>
+                    <div class="result-card warning">
+                        <div class="result-label">Perte en %</div>
+                        <div class="result-value negative" id="pertePourcent">-41.3%</div>
+                        <div class="result-subtitle">de carburant</div>
+                    </div>
+                </div>
+
+                <div class="highlight">
+                    ⚠️ <strong>ATTENTION :</strong> Une perte de <span id="pertePourcentText">41%</span> de carburant = potentiellement <span id="pertePourcentText2">41%</span> de courses en moins = impact direct sur vos revenus !
+                </div>
+            </div>
+
+            <!-- TABLEAU COMPARATIF -->
+            <div class="section">
+                <div class="section-title">📈 Tableau Comparatif Annuel</div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Période</th>
+                            <th>Prix E85 (€/L)</th>
+                            <th>Coût/Jour (€)</th>
+                            <th>Coût/Mois (€)</th>
+                            <th>Coût/An (€)</th>
+                            <th>Différence/An</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Aujourd'hui</strong></td>
+                            <td id="tableActuelPrix">0.71</td>
+                            <td id="tableActuelJour">20.00</td>
+                            <td id="tableActuelMois">440</td>
+                            <td id="tableActuelAn">5,200</td>
+                            <td style="color: #4caf50;">Référence</td>
+                        </tr>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>2026 (après hausse)</strong></td>
+                            <td id="tableFuturPrix">1.21</td>
+                            <td id="tableFuturJour">34.05</td>
+                            <td id="tableFuturMois">749</td>
+                            <td id="tableFuturAn">8,840</td>
+                            <td style="color: #f5576c; font-weight: bold;" id="tableDiff">+3,640 €</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="info-box">
+                    <strong>💡 Pour info :</strong> Si vous passiez au SP95-E10 (actuellement à 1.68€/L), votre budget annuel serait de <span id="sp95Budget">12,305</span> € soit <span id="sp95Diff">+7,105</span> € de plus qu'aujourd'hui. Même après la hausse, l'E85 reste donc plus avantageux que l'essence classique.
+                </div>
+            </div>
+
+            <!-- SOLUTIONS -->
+            <div class="section">
+                <div class="section-title">💡 Solutions pour Compenser</div>
+                <p style="margin-bottom: 15px; line-height: 1.6;">Voici comment vous pourriez limiter l'impact de cette hausse :</p>
+                
+                <div style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+                    <strong style="color: #667eea;">1. Éco-conduite optimisée (-10% de consommation)</strong>
+                    <p style="margin: 10px 0 5px 0; color: #666;">Économie annuelle : <strong style="color: #4caf50;" id="ecoEconomie">364</strong> €</p>
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px;">
+                    <strong style="color: #667eea;">2. Optimisation des trajets à vide (-15% de km inutiles)</strong>
+                    <p style="margin: 10px 0 5px 0; color: #666;">Économie annuelle : <strong style="color: #4caf50;" id="optimEconomie">546</strong> €</p>
+                </div>
+
+                <div style="background: white; padding: 20px; border-radius: 12px;">
+                    <strong style="color: #667eea;">3. Ajustement tarifaire (+2% sur vos courses)</strong>
+                    <p style="margin: 10px 0 5px 0; color: #666;">Pour compenser totalement la hausse, il faudrait augmenter vos tarifs ou votre CA d'environ <strong style="color: #f5576c;" id="augmentationCA">7%</strong></p>
+                </div>
+            </div>
+
+            <button class="btn" onclick="window.print()">🖨️ Imprimer ce Calcul</button>
+        </div>
+    </div>
+
+    <script>
+        function formatNumber(num) {
+            return new Intl.NumberFormat('fr-FR', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            }).format(num);
+        }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('fr-FR', { 
+                minimumFractionDigits: 0, 
+                maximumFractionDigits: 0 
+            }).format(num);
+        }
+
+        function calculate() {
+            const budgetQuotidien = parseFloat(document.getElementById('budgetQuotidien').value) || 20;
+            const joursMois = parseInt(document.getElementById('joursMois').value) || 22;
+            const prixActuel = parseFloat(document.getElementById('prixActuel').value) || 0.71;
+            const hausse = parseFloat(document.getElementById('hausse').value) || 0.50;
+            
+            const prixFutur = prixActuel + hausse;
+            const joursAn = joursMois * 12;
+            const prixSP95 = 1.68;
+
+            // Situation actuelle
+            const litresJour = budgetQuotidien / prixActuel;
+            const budgetMensuel = budgetQuotidien * joursMois;
+            const budgetAnnuel = budgetQuotidien * joursAn;
+
+            // Scénario 1: même kilométrage
+            const nouveauCoutJour = litresJour * prixFutur;
+            const surcoutJour = nouveauCoutJour - budgetQuotidien;
+            const surcoutMensuel = surcoutJour * joursMois;
+            const surcoutAnnuel = surcoutJour * joursAn;
+
+            // Scénario 2: même budget
+            const nouveauxLitres = budgetQuotidien / prixFutur;
+            const perteLitres = nouveauxLitres - litresJour;
+            const pertePourcent = (perteLitres / litresJour) * 100;
+
+            // Comparaison SP95
+            const sp95CoutJour = litresJour * prixSP95;
+            const sp95Budget = sp95CoutJour * joursAn;
+            const sp95Diff = sp95Budget - budgetAnnuel;
+
+            // Solutions
+            const ecoEconomie = surcoutAnnuel * 0.10;
+            const optimEconomie = surcoutAnnuel * 0.15;
+            const augmentationCA = (surcoutAnnuel / budgetAnnuel) * 100;
+
+            // Mise à jour de l'affichage
+            document.getElementById('prixActuelDisplay').textContent = formatNumber(prixActuel);
+            document.getElementById('prixFuturDisplay').textContent = formatNumber(prixFutur);
+            
+            document.getElementById('litresJour').textContent = formatNumber(litresJour);
+            document.getElementById('budgetMensuel').textContent = formatCurrency(budgetMensuel);
+            document.getElementById('budgetAnnuel').textContent = formatCurrency(budgetAnnuel);
+
+            document.getElementById('nouveauCoutJour').textContent = formatNumber(nouveauCoutJour);
+            document.getElementById('surcoutMensuel').textContent = '+' + formatCurrency(surcoutMensuel);
+            document.getElementById('surcoutAnnuel').textContent = '+' + formatCurrency(surcoutAnnuel);
+
+            document.getElementById('nouveauxLitres').textContent = formatNumber(nouveauxLitres);
+            document.getElementById('perteLitres').textContent = formatNumber(perteLitres);
+            document.getElementById('pertePourcent').textContent = formatNumber(pertePourcent) + '%';
+            document.getElementById('pertePourcentText').textContent = Math.abs(Math.round(pertePourcent)) + '%';
+            document.getElementById('pertePourcentText2').textContent = Math.abs(Math.round(pertePourcent)) + '%';
+
+            // Tableau
+            document.getElementById('tableActuelPrix').textContent = formatNumber(prixActuel);
+            document.getElementById('tableActuelJour').textContent = formatNumber(budgetQuotidien);
+            document.getElementById('tableActuelMois').textContent = formatCurrency(budgetMensuel);
+            document.getElementById('tableActuelAn').textContent = formatCurrency(budgetAnnuel);
+
+            document.getElementById('tableFuturPrix').textContent = formatNumber(prixFutur);
+            document.getElementById('tableFuturJour').textContent = formatNumber(nouveauCoutJour);
+            document.getElementById('tableFuturMois').textContent = formatCurrency(nouveauCoutJour * joursMois);
+            document.getElementById('tableFuturAn').textContent = formatCurrency(nouveauCoutJour * joursAn);
+            document.getElementById('tableDiff').textContent = '+' + formatCurrency(surcoutAnnuel) + ' €';
+
+            document.getElementById('sp95Budget').textContent = formatCurrency(sp95Budget);
+            document.getElementById('sp95Diff').textContent = '+' + formatCurrency(sp95Diff);
+
+            document.getElementById('ecoEconomie').textContent = formatCurrency(ecoEconomie);
+            document.getElementById('optimEconomie').textContent = formatCurrency(optimEconomie);
+            document.getElementById('augmentationCA').textContent = formatNumber(augmentationCA);
+        }
+
+        // Calcul initial
+        calculate();
+
+        // Recalcul à chaque modification
+        document.getElementById('budgetQuotidien').addEventListener('input', calculate);
+        document.getElementById('joursMois').addEventListener('input', calculate);
+        document.getElementById('prixActuel').addEventListener('input', calculate);
+        document.getElementById('hausse').addEventListener('input', calculate);
+    </script>
+</body>
+</html>
